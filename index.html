@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feliz Aniversário!</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* Resets e Configurações Gerais */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            /* Preto 'dimmed' para a tela inicial */
+            background-color: #121212; 
+            font-family: 'Lato', sans-serif; /* Fonte alterada para Lato */
+            transition: background-color 1.5s ease;
+            overflow-x: hidden;
+            color: #111;
+        }
+
+        body.no-scroll {
+            overflow-y: hidden;
+        }
+
+        /* Tela Inicial */
+        #start-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            transition: opacity 1s ease;
+        }
+
+        #start-btn {
+            padding: 16px 32px;
+            font-size: 1.2rem;
+            font-family: 'Lato', sans-serif;
+            background-color: transparent;
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(5px);
+        }
+
+        #start-btn:hover {
+            background-color: #fff;
+            color: #121212;
+        }
+
+        /* Container Principal do Scroll */
+        #scroll-space {
+            height: 800vh; 
+            display: none;
+        }
+
+        /* Container Fixo */
+        #sticky-container {
+            position: sticky;
+            top: 0;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            overflow: hidden;
+            opacity: 0;
+            transition: opacity 1.5s ease;
+        }
+
+        /* Imagens de Fundo Flutuantes */
+        #floating-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .float-img {
+            position: absolute;
+            opacity: 0.15;
+            width: 150px;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 20px;
+            animation-name: float;
+            animation-timing-function: ease-in-out;
+            animation-iteration-count: infinite;
+            animation-direction: alternate;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0) rotate(0deg); }
+            100% { transform: translateY(-30px) rotate(10deg); }
+        }
+
+        /* Enfeites */
+        .img1 { top: 10%; left: 5%; animation-duration: 4s; }
+        .img2 { top: 72%; left: 12%; animation-duration: 5s; animation-delay: 1s; }
+        .img3 { top: 18%; left: 45%; animation-duration: 6s; animation-delay: 0.5s; }
+        .img4 { top: 78%; left: 52%; animation-duration: 4.5s; animation-delay: 2s; }
+        .img5 { top: 12%; left: 82%; animation-duration: 5.5s; animation-delay: 1.5s; }
+        .img6 { top: 68%; left: 86%; animation-duration: 4s; animation-delay: 0.2s; }
+
+        /* Layout Dividido */
+        .content-split {
+            display: flex;
+            width: 100%;
+            height: 100%;
+            z-index: 10;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 5%;
+            transition: opacity 0.5s ease;
+        }
+
+        .left-col, .right-col {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        /* Carrossel de Texto (Ajustado) */
+        .text-carousel {
+            position: relative;
+            width: 100%;
+            height: 500px; /* Aumentado para acomodar fontes e espaçamentos maiores */
+            display: flex;
+            align-items: center;
+        }
+
+        .text-item {
+            position: absolute;
+            width: 100%;
+            font-size: 2.5rem; /* Fonte visivelmente maior (antes era 1.8rem) */
+            line-height: 1.4;
+            font-weight: 700; /* Usando o peso Bold da Lato para dar mais destaque */
+            transition: all 0.8s cubic-bezier(0.25, 1, 0.5, 1);
+            opacity: 0;
+            filter: blur(10px);
+            transform: translateY(150px) scale(0.8); /* Ajustado para entrar de mais longe */
+            text-align: left;
+            pointer-events: none;
+        }
+
+        .text-item.active {
+            opacity: 1;
+            filter: blur(0px);
+            transform: translateY(0) scale(1);
+            color: #111;
+        }
+
+        /* Espaçamento aumentado no translateY (-150px e 150px) */
+        .text-item.prev {
+            opacity: 0.25;
+            filter: blur(5px);
+            transform: translateY(-160px) scale(0.85); 
+        }
+
+        .text-item.next {
+            opacity: 0.25;
+            filter: blur(5px);
+            transform: translateY(160px) scale(0.85); 
+        }
+
+        /* Carrossel de Imagens */
+        .image-container {
+            position: relative;
+            width: 400px;
+            height: 500px;
+        }
+
+        .photo-item {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 24px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.08);
+            transition: all 0.8s cubic-bezier(0.25, 1, 0.5, 1);
+            opacity: 0;
+            transform: scale(0.95);
+        }
+
+        .photo-item.active {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        /* Tela Final (Recomeçar) */
+        #restart-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 20;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.8s ease;
+        }
+
+        #restart-btn {
+            padding: 16px 40px;
+            font-size: 1.2rem;
+            font-family: 'Lato', sans-serif;
+            background-color: #111;
+            color: #ffebbf;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        #restart-btn:hover {
+            transform: scale(1.05);
+        }
+
+    </style>
+</head>
+<body class="no-scroll">
+
+    <audio id="bg-audio" src="blackswan.mp3" loop></audio>
+
+    <div id="start-screen">
+        <button id="start-btn">Começar</button>
+    </div>
+
+    <div id="scroll-space">
+        <div id="sticky-container">
+            
+            <div id="floating-bg">
+                <img src="e1.JPG" class="float-img img1">
+                <img src="e2.JPG" class="float-img img2">
+                <img src="e3.JPG" class="float-img img3">
+                <img src="e4.JPG" class="float-img img4">
+                <img src="e5.JPG" class="float-img img5">
+                <img src="e6.JPG" class="float-img img6">
+            </div>
+
+            <div class="content-split" id="main-content">
+                <div class="left-col">
+                    <div class="text-carousel">
+                        <div class="text-item">Feliz Aniversário, Duda!</div>
+                        <div class="text-item">Hoje é seu dia, e eu desejo que ele seja tão especial quanto você.</div>
+                        <div class="text-item">Que Deus ilumine o seu caminho, encha sua vida de saúde, paz, felicidade e muitas conquistas.</div>
+                        <div class="text-item">Que nunca faltem motivos para sorrir e sonhar.</div>
+                        <div class="text-item">Obrigado por fazer parte da minha vida. Espero estar ao seu lado em muitos outros aniversários, criando lembranças inesquecíveis.</div>
+                        <div class="text-item">Você merece todo o amor, carinho e felicidade do mundo.</div>
+                        <div class="text-item">Feliz aniversário, meu amor! Eu te amo preazinha.</div>
+                    </div>
+                </div>
+
+                <div class="right-col">
+                    <div class="image-container">
+                        <img src="img1.JPG" class="photo-item">
+                        <img src="img2.JPG" class="photo-item">
+                        <img src="img3.JPG" class="photo-item">
+                        <img src="img4.JPG" class="photo-item">
+                        <img src="img5.JPG" class="photo-item">
+                        <img src="img6.JPG" class="photo-item">
+                        <img src="img7.JPG" class="photo-item">
+                    </div>
+                </div>
+            </div>
+
+            <div id="restart-screen">
+                <button id="restart-btn">Recomeçar</button>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        const startBtn = document.getElementById('start-btn');
+        const startScreen = document.getElementById('start-screen');
+        const scrollSpace = document.getElementById('scroll-space');
+        const stickyContainer = document.getElementById('sticky-container');
+        const audio = document.getElementById('bg-audio');
+        const texts = document.querySelectorAll('.text-item');
+        const photos = document.querySelectorAll('.photo-item');
+        const restartScreen = document.getElementById('restart-screen');
+        const restartBtn = document.getElementById('restart-btn');
+        const mainContent = document.getElementById('main-content');
+
+        let isRunning = false;
+        const totalSteps = texts.length; 
+
+        // Iniciar
+        startBtn.addEventListener('click', () => {
+            document.body.style.backgroundColor = '#ffebbf';
+            startScreen.style.opacity = '0';
+            
+            setTimeout(() => {
+                startScreen.style.display = 'none';
+                document.body.classList.remove('no-scroll');
+                scrollSpace.style.display = 'block';
+                stickyContainer.style.opacity = '1';
+                
+                audio.play().catch(e => console.log("Áudio bloqueado pelo navegador."));
+                
+                isRunning = true;
+                window.scrollTo(0, 0);
+                updateScroll();
+            }, 1000);
+        });
+
+        // Scroll
+        window.addEventListener('scroll', () => {
+            if (!isRunning) return;
+            updateScroll();
+        });
+
+        function updateScroll() {
+            const scrollY = window.scrollY;
+            const windowHeight = window.innerHeight;
+            
+            let index = Math.floor((scrollY + windowHeight / 2) / windowHeight);
+            index = Math.max(0, Math.min(index, totalSteps));
+
+            // Animação Textos
+            texts.forEach((txt, i) => {
+                txt.classList.remove('active', 'prev', 'next');
+                if (i === index) {
+                    txt.classList.add('active');
+                } else if (i === index - 1) {
+                    txt.classList.add('prev');
+                } else if (i === index + 1) {
+                    txt.classList.add('next');
+                }
+            });
+
+            // Animação Fotos
+            photos.forEach((photo, i) => {
+                if (i === index && index < totalSteps) {
+                    photo.classList.add('active');
+                } else {
+                    photo.classList.remove('active');
+                }
+            });
+
+            // Tela de Recomeçar
+            if (index === totalSteps) {
+                mainContent.style.opacity = '0';
+                mainContent.style.pointerEvents = 'none';
+                restartScreen.style.opacity = '1';
+                restartScreen.style.pointerEvents = 'auto';
+            } else {
+                mainContent.style.opacity = '1';
+                mainContent.style.pointerEvents = 'auto';
+                restartScreen.style.opacity = '0';
+                restartScreen.style.pointerEvents = 'none';
+            }
+        }
+
+        // Recomeçar
+        restartBtn.addEventListener('click', () => {
+            isRunning = false;
+            audio.pause();
+            audio.currentTime = 0;
+            
+            document.body.classList.add('no-scroll');
+            document.body.style.backgroundColor = '#121212';
+            
+            scrollSpace.style.display = 'none';
+            stickyContainer.style.opacity = '0';
+            
+            startScreen.style.display = 'flex';
+            setTimeout(() => {
+                startScreen.style.opacity = '1';
+                window.scrollTo(0, 0);
+            }, 50);
+        });
+    </script>
+</body>
+</html>
